@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Database PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: teenup-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: teenup_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Giao diện quản lý DB (Truy cập localhost:5050)
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: teenup-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+  backend:
+    build: ./backend
+    ports: ["3000:3000"]
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@db:5432/teenup_db
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: teenup-frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    environment:
+      # Browser của bạn gọi API qua localhost:3000
+      - VITE_API_URL=http://localhost:3000/api
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

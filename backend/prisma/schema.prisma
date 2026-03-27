@@ -1,0 +1,56 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Parent {
+  id       Int       @id @default(autoincrement())
+  name     String
+  phone    String
+  email    String
+  students Student[]
+}
+
+model Student {
+  id            Int                  @id @default(autoincrement())
+  name          String
+  dob           DateTime
+  parentId      Int
+  parent        Parent               @relation(fields: [parentId], references: [id])
+  subscriptions Subscription[]
+  registrations ClassRegistration[]
+}
+
+model Class {
+  id            Int                 @id @default(autoincrement())
+  name          String
+  subject       String
+  dayOfWeek     Int
+  timeSlot      String
+  teacherName   String
+  maxStudents   Int
+  registrations ClassRegistration[]
+}
+
+model Subscription {
+  id            Int      @id @default(autoincrement())
+  studentId     Int
+  student       Student  @relation(fields: [studentId], references: [id])
+  packageName   String
+  totalSessions Int
+  usedSessions  Int      @default(0)
+  endDate       DateTime
+}
+
+model ClassRegistration {
+  id        Int      @id @default(autoincrement())
+  classId   Int
+  studentId Int
+  createdAt DateTime @default(now())
+  class     Class    @relation(fields: [classId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id])
+}
